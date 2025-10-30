@@ -1,0 +1,3193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>特调局档案系统</title>
+    <style>
+        /* 保持原有的CSS样式不变 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            background-image: url('data:image/svg+xml;utf8,<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" fill="%23f5f7fa"/><path d="M0 0L100 100M100 0L0 100" stroke="%23e1e5eb" stroke-width="0.5"/></svg>');
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+            border-left: 5px solid #2c3e50;
+        }
+        
+        .search-area {
+            display: flex;
+            align-items: center;
+        }
+        
+        .search-input {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px 0 0 5px;
+            font-size: 1rem;
+            width: 300px;
+        }
+        
+        .search-btn {
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 0 5px 5px 0;
+            cursor: pointer;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #2c3e50;
+            text-align: center;
+            flex: 1;
+        }
+        
+        .user-area {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+        
+        .user-info {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+        
+        .auth-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .auth-btn {
+            padding: 8px 15px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .auth-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .auth-btn.logout {
+            background-color: #e74c3c;
+        }
+        
+        .auth-btn.logout:hover {
+            background-color: #c0392b;
+        }
+        
+        .progress-container {
+            margin-top: 10px;
+            width: 200px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: #3498db;
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        .progress-text {
+            font-size: 0.8rem;
+            margin-top: 5px;
+            text-align: center;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+        
+        .tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        
+        .tab:hover {
+            background-color: #f1f8ff;
+        }
+        
+        .tab.active {
+            border-bottom: 3px solid #3498db;
+            color: #3498db;
+            font-weight: 500;
+        }
+        
+        .tab.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .content-area {
+            flex: 1;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+        
+        .page {
+            display: none;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        .page-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        .welcome-message {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .welcome-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #3498db;
+        }
+        
+        .welcome-text {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            color: #7f8c8d;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .start-btn {
+            padding: 12px 30px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .start-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .case-card {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .case-title {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .case-meta {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-bottom: 15px;
+        }
+        
+        .case-description {
+            margin-bottom: 15px;
+        }
+        
+        .case-status {
+            display: inline-block;
+            padding: 5px 10px;
+            background-color: #e74c3c;
+            color: white;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        
+        .case-status.open {
+            background-color: #e74c3c;
+        }
+        
+        .case-status.in-progress {
+            background-color: #f39c12;
+        }
+        
+        .case-status.closed {
+            background-color: #27ae60;
+        }
+        
+        .documents-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .document-item {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            border: 1px solid #e9ecef;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+        
+        .document-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .doc-title {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #2c3e50;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .doc-meta {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+        
+        .doc-category {
+            display: inline-block;
+            padding: 3px 8px;
+            background-color: #e1f0fa;
+            color: #3498db;
+            border-radius: 3px;
+            font-size: 0.8rem;
+        }
+        
+        .new-badge {
+            display: inline-block;
+            background-color: #e74c3c;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .search-results {
+            margin-top: 20px;
+        }
+        
+        .result-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+        }
+        
+        .result-item:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .result-title {
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        
+        .result-preview {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 15px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+        }
+        
+        .keyword {
+            color: #3498db;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        
+        .hotel-map {
+            width: 100%;
+            height: 400px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            position: relative;
+            border: 1px solid #e9ecef;
+        }
+        
+        .hotel-area {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background-color: #e1f0fa;
+            border: 2px solid #3498db;
+            border-radius: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .hotel-area:hover {
+            background-color: #cfe7f7;
+            transform: scale(1.05);
+        }
+        
+        .area-label {
+            font-weight: 500;
+            color: #2c3e50;
+        }
+        
+        .warning {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        
+        .classified {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+        
+        .password-prompt {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #3498db;
+        }
+        
+        .password-input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-right: 10px;
+            width: 200px;
+        }
+        
+        .password-hint {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-top: 10px;
+        }
+        
+        .device-simulator {
+            background-color: #2c3e50;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            color: white;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .device-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .device-content {
+            background-color: #1a2530;
+            padding: 15px;
+            border-radius: 5px;
+            min-height: 200px;
+        }
+        
+        .message {
+            margin-bottom: 10px;
+            padding: 8px;
+            border-radius: 5px;
+        }
+        
+        .message-sent {
+            background-color: #3498db;
+            text-align: right;
+        }
+        
+        .message-received {
+            background-color: #7f8c8d;
+        }
+        
+        .email-list {
+            list-style-type: none;
+        }
+        
+        .email-item {
+            padding: 10px;
+            border-bottom: 1px solid #34495e;
+            cursor: pointer;
+        }
+        
+        .email-item:hover {
+            background-color: #34495e;
+        }
+        
+        .email-subject {
+            font-weight: bold;
+        }
+        
+        .email-sender {
+            font-size: 0.8rem;
+            color: #bdc3c7;
+        }
+        
+        .document-detail {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .document-detail.active {
+            display: block;
+        }
+        
+        .deduction-form {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .deduction-form.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .auth-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .auth-modal.active {
+            display: flex;
+        }
+        
+        .auth-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            width: 400px;
+            max-width: 90%;
+        }
+        
+        .auth-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .auth-input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .auth-buttons-modal {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .search-container {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        
+        /* 新增样式 */
+        .rules-container {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .rules-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        .rules-list {
+            list-style-type: decimal;
+            padding-left: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .rules-list li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+        
+        .sticky-note {
+            position: relative;
+            background-color: #fff9c4;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+            max-width: 300px;
+            transform: rotate(-2deg);
+            border: 1px solid #f1c40f;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .sticky-note:hover {
+            transform: rotate(0deg) scale(1.05);
+        }
+        
+        .sticky-note::before {
+            content: "";
+            position: absolute;
+            top: -10px;
+            left: 10px;
+            width: 20px;
+            height: 20px;
+            background-color: #f1c40f;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .sticky-note-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .sticky-note-content {
+            display: none;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed #f1c40f;
+        }
+        
+        .sticky-note-content.active {
+            display: block;
+        }
+        
+        .clue-number {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            background-color: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-left: 10px;
+        }
+        
+        .document-content {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #fff;
+            border-radius: 5px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .document-content.active {
+            display: block;
+        }
+        
+        .end-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+        }
+        
+        .end-screen.active {
+            display: flex;
+        }
+        
+        .end-content {
+            background-color: #2c3e50;
+            padding: 40px;
+            border-radius: 10px;
+            max-width: 600px;
+            width: 90%;
+        }
+        
+        .end-title {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+        
+        .end-message {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .end-btn {
+            padding: 12px 30px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .end-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .happy-end {
+            background-color: #27ae60;
+        }
+        
+        .bad-end {
+            background-color: #e74c3c;
+        }
+        
+        .contact-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .contact-item {
+            background-color: #34495e;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .contact-item:hover {
+            background-color: #3d566e;
+        }
+        
+        .contact-name {
+            font-weight: bold;
+            color: #ecf0f1;
+        }
+        
+        .contact-info {
+            display: none;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #2c3e50;
+            border-radius: 5px;
+            color: #ecf0f1;
+        }
+        
+        .contact-info.active {
+            display: block;
+        }
+        
+        /* 修改后的样式 */
+        .classified-title {
+            color: #e74c3c;
+        }
+        
+        .search-document-item {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            border: 1px solid #e9ecef;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+        
+        .search-document-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .scene-findings {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #fff;
+            border-radius: 5px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .scene-findings.active {
+            display: block;
+        }
+        
+        /* 手机短信样式优化 */
+        .sms-contact-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .sms-contact-item {
+            background-color: #34495e;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .sms-contact-item:hover {
+            background-color: #3d566e;
+        }
+        
+        .sms-contact-name {
+            font-weight: bold;
+            color: #ecf0f1;
+        }
+        
+        .sms-conversation {
+            display: none;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #2c3e50;
+            border-radius: 5px;
+            color: #ecf0f1;
+        }
+        
+        .sms-conversation.active {
+            display: block;
+        }
+        
+        .ledger-section {
+            margin-bottom: 20px;
+        }
+        
+        .ledger-section h4 {
+            margin-bottom: 10px;
+            color: #ecf0f1;
+            border-bottom: 1px solid #34495e;
+            padding-bottom: 5px;
+        }
+        
+        .ledger-list {
+            list-style-type: none;
+        }
+        
+        .ledger-item {
+            padding: 8px;
+            border-bottom: 1px solid #34495e;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .ledger-item:last-child {
+            border-bottom: none;
+        }
+        
+        .income {
+            color: #2ecc71;
+        }
+        
+        .expense {
+            color: #e74c3c;
+        }
+        
+        /* 新增的绿色便签样式 */
+        .green-sticky-note {
+            position: relative;
+            background-color: #d5f4e6;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+            max-width: 300px;
+            transform: rotate(1deg);
+            border: 1px solid #4caf50;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .green-sticky-note:hover {
+            transform: rotate(0deg) scale(1.05);
+        }
+        
+        .green-sticky-note::before {
+            content: "";
+            position: absolute;
+            top: -10px;
+            left: 10px;
+            width: 20px;
+            height: 20px;
+            background-color: #4caf50;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .green-sticky-note-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .green-sticky-note-content {
+            display: none;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed #4caf50;
+        }
+        
+        .green-sticky-note-content.active {
+            display: block;
+        }
+        
+        /* 日记样式 */
+        .diary-container {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .diary-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .diary-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .diary-item {
+            background-color: #fff;
+            border-radius: 5px;
+            padding: 15px;
+            border: 1px solid #e9ecef;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .diary-item:hover {
+            background-color: #f1f8ff;
+        }
+        
+        .diary-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .diary-date {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .diary-weather {
+            color: #7f8c8d;
+            font-style: italic;
+        }
+        
+        .diary-preview {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        
+        .diary-content {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #fff;
+            border-radius: 5px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .diary-content.active {
+            display: block;
+        }
+        
+        /* 研究日志样式 */
+        .research-log-container {
+            background-color: #f0f0f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 4px solid #7f8c8d;
+        }
+        
+        .research-log-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .research-log-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .research-log-item {
+            background-color: #e9ecef;
+            border-radius: 5px;
+            padding: 15px;
+            border: 1px solid #dee2e6;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .research-log-item:hover {
+            background-color: #dde1e5;
+        }
+        
+        .research-log-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .research-log-date {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .research-log-type {
+            color: #7f8c8d;
+            font-style: italic;
+        }
+        
+        .research-log-preview {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        
+        .research-log-content {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .research-log-content.active {
+            display: block;
+        }
+        
+        /* 林婉如自白样式 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .confession-container {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            margin-top: 20px;
+            animation: fadeIn 1s ease-in;
+        }
+        
+        .confession-title {
+            color: #856404;
+        }
+        
+        .confession-content {
+            line-height: 1.8;
+            font-style: italic;
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .search-area {
+                width: 100%;
+            }
+            
+            .search-input {
+                width: 100%;
+            }
+            
+            .user-area {
+                align-items: center;
+            }
+            
+            .nav-tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                flex: 1;
+                min-width: 120px;
+                text-align: center;
+            }
+            
+            .hotel-map {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="search-area">
+                <input type="text" class="search-input" id="search-input" placeholder="输入关键词搜索档案...">
+                <button class="search-btn" id="search-btn">搜索</button>
+            </div>
+            
+            <div class="logo">特调局档案系统</div>
+            
+            <div class="user-area">
+                <div class="user-info" id="user-info">登录用户: 未登录 | 部门: 特殊事务科</div>
+                <div class="auth-buttons">
+                    <button class="auth-btn" id="login-btn">登录</button>
+                    <button class="auth-btn logout" id="logout-btn" style="display: none;">退出</button>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress" id="progress-bar"></div>
+                    </div>
+                    <div class="progress-text">案件进度: <span id="progress-text">0%</span></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="nav-tabs">
+            <div class="tab active" data-page="welcome">首页</div>
+            <div class="tab disabled" data-page="case-intro">案件介绍</div>
+            <div class="tab disabled" data-page="crime-scene">现场勘查</div>
+            <div class="tab disabled" data-page="files">档案浏览</div>
+            <div class="tab disabled" data-page="search">档案搜索</div>
+            <div class="tab disabled" data-page="deduction">推理分析</div>
+        </div>
+        
+        <div class="content-area">
+            <!-- 欢迎页面 -->
+            <div class="page active" id="welcome">
+                <div class="welcome-message">
+                    <div class="welcome-icon">🔍</div>
+                    <h1 class="page-title">欢迎来到特调局！</h1>
+                    <p class="welcome-text">
+                        您已进入特调局内部系统。本系统收录了所有特殊案件的详细档案，请严格遵守保密协议。
+                    </p>
+                    <button class="start-btn" id="start-investigation">开始调查</button>
+                </div>
+                
+                <div class="rules-container">
+                    <h2 class="rules-title">特调局工作守则</h2>
+                    <ol class="rules-list">
+                        <li>严格遵守保密义务，不得向任何非授权人员透露特案局的任何信息。</li>
+                        <li>不得对特调局的任何案件内容、调查方法或结论做出质疑。</li>
+                        <li>所有档案查阅需有明确授权，未经许可不得访问机密档案。</li>
+                        <li>现场勘查需遵循标准操作程序，确保证据完整性和安全性。</li>
+                        <li>所有推理分析需基于确凿证据，不得凭主观臆断下结论。</li>
+                        <li>特调局内部信息不得以任何形式记录或带离工作场所。</li>
+                        <li>发现任何异常情况需立即上报，不得擅自处理。</li>
+                    </ol>
+                </div>
+                
+                <div class="sticky-note" id="sticky-note">
+                    <div class="sticky-note-title">王科长的寄语</div>
+                    <div class="sticky-note-content" id="sticky-content">
+                        <p>小林啊，你第一天进来，你需要帮忙总结陈列一下前两天的案子，具体信息都在电脑上了，你自己看看啊。</p>
+                        <p>登录信息：</p>
+                        <p>用户名：Lin001</p>
+                        <p>密码：123456</p>
+                    </div>
+                </div>
+                
+                <!-- 新增的绿色便签 -->
+                <div class="green-sticky-note" id="green-sticky-note-1" style="display: none;">
+                    <div class="green-sticky-note-title">小林的备忘录1 <span class="new-badge">NEW!</span></div>
+                    <div class="green-sticky-note-content" id="green-content-1">
+                        <p>这个特调局咋都没人上班？王科长丢了个便签也就跑了，难道我来到了超级无敌清闲的部门了？！那我每天摸鱼上班是不是就可以到养老了嘿嘿嘿……我看看今天要做啥……</p>
+                    </div>
+                </div>
+                
+                <div class="green-sticky-note" id="green-sticky-note-2" style="display: none;">
+                    <div class="green-sticky-note-title">小林的备忘录2 <span class="new-badge">NEW!</span></div>
+                    <div class="green-sticky-note-content" id="green-content-2">
+                        <p>这初始密码也太初始了吧？以及我的编号怎么是001？难道我的官很大？总而言之我先修改一个密码吧！最近看了个推理小说，我就把密码提示设置成……xonialinb，哎会不会很俗啊。算了，就这样吧！</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 案件介绍页面 -->
+            <div class="page" id="case-intro">
+                <h1 class="page-title">案件介绍 - 张明远死亡案</h1>
+                
+                <div class="case-card">
+                    <h2 class="case-title">张明远死亡案</h2>
+                    <div class="case-meta">案件编号: ST-2023-047 | 创建日期: 2023-10-15 | 状态: <span class="case-status in-progress">调查中</span></div>
+                    <div class="case-description">
+                        <p>星光电视台台长张明远于2023年10月14日被发现死于皇冠酒店1208房间。初步调查显示死因可疑，已列为特殊案件处理。</p>
+                        <p>死者胸口插有一把匕首，但法医报告显示实际死因为中毒。现场发现多处异常情况，包括奇特的血迹分布模式。</p>
+                    </div>
+                </div>
+                
+                <div class="case-card">
+                    <h2 class="case-title">被害人信息</h2>
+                    <div class="case-description">
+                        <p><strong>姓名：</strong>张明远</p>
+                        <p><strong>年龄：</strong>42岁</p>
+                        <p><strong>身份：</strong>星光电视台台长</p>
+                        <p><strong>社会形象：</strong>业界知名人物，与妻子林婉如结婚十年，无子女，公开场合表现恩爱，是媒体眼中的模范夫妻。</p>
+                    </div>
+                </div>
+                
+                <div class="case-card">
+                    <h2 class="case-title">初步发现</h2>
+                    <div class="case-description">
+                        <p>1. 尸体胸口插有一把匕首，血迹呈喷射状溅到天花板上。</p>
+                        <p>2. 尸体正上方天花板区域无血迹，形成明显空白区域，图案异常。</p>
+                        <p>3. 房间门窗反锁，无强行进入痕迹。</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 现场勘查页面 -->
+            <div class="page" id="crime-scene">
+                <h1 class="page-title">现场勘查 - 皇冠酒店1208房间</h1>
+                
+                <div class="case-card">
+                    <h2 class="case-title">现场平面图</h2>
+                    <div class="case-description">
+                        <p>点击房间内的不同区域进行调查：</p>
+                    </div>
+                </div>
+                
+                <div class="hotel-map">
+                    <div class="hotel-area" style="top: 50px; left: 100px;" data-area="body">
+                        <div class="area-label">尸体位置</div>
+                    </div>
+                    <div class="hotel-area" style="top: 50px; left: 300px;" data-area="ceiling">
+                        <div class="area-label">天花板血迹</div>
+                    </div>
+                    <div class="hotel-area" style="top: 150px; left: 200px;" data-area="desk">
+                        <div class="area-label">书桌</div>
+                    </div>
+                    <div class="hotel-area" style="top: 250px; left: 100px;" data-area="window">
+                        <div class="area-label">窗户</div>
+                    </div>
+                    <div class="hotel-area" style="top: 250px; left: 300px;" data-area="trash">
+                        <div class="area-label">垃圾桶</div>
+                    </div>
+                    <div class="hotel-area" style="top: 150px; left: 400px;" data-area="bathroom">
+                        <div class="area-label">卫生间</div>
+                    </div>
+                </div>
+                
+                <div id="scene-details">
+                    <p>请点击平面图中的区域进行勘查...</p>
+                </div>
+            </div>
+            
+            <!-- 档案浏览页面 -->
+            <div class="page" id="files">
+                <h1 class="page-title">档案浏览</h1>
+                
+                <div class="documents-list" id="documents-container">
+                    <!-- 档案将通过JS动态添加 -->
+                </div>
+            </div>
+            
+            <!-- 档案搜索页面 -->
+            <div class="page" id="search">
+                <h1 class="page-title">档案搜索</h1>
+                
+                <div class="search-container">
+                    <input type="text" class="search-input" id="search-input-page" placeholder="输入关键词搜索档案...">
+                    <button class="search-btn" id="search-btn-page">搜索</button>
+                </div>
+                
+                <div class="search-results" id="search-results">
+                    <p>请输入关键词搜索相关档案，或尝试点击以下关键词：</p>
+                    <p>
+                        <span class="keyword" data-keyword="张明远">张明远</span> | 
+                        <span class="keyword" data-keyword="血迹">血迹</span> | 
+                        <span class="keyword" data-keyword="法医报告">法医报告</span> |
+                        <span class="keyword" data-keyword="监控">监控</span> |
+                        <span class="keyword" data-keyword="证词">证词</span> |
+                        <span class="keyword" data-keyword="日记">日记</span> |
+                        <span class="keyword" data-keyword="半妖">半妖</span>
+                    </p>
+                </div>
+            </div>
+            
+            <!-- 推理分析页面 -->
+            <div class="page" id="deduction">
+                <h1 class="page-title">推理分析</h1>
+                
+                <!-- 林婉如的自白容器 -->
+                <div id="confession-container"></div>
+                
+                <div style="padding: 20px; background-color: #f8f9fa; border-radius: 8px;">
+                    <p>基于已收集的线索和推理假设，请形成您的最终结论：</p>
+                    <div style="margin-top: 15px;">
+                        <button class="start-btn" id="submit-deduction">提交推理报告</button>
+                    </div>
+                </div>
+                
+                <div class="deduction-form" id="deduction-form">
+                    <h3 style="margin-bottom: 20px;">最终推理 - 请回答以下问题</h3>
+                    
+                    <div class="form-group">
+                        <label class="form-label">1. 凶手是谁？</label>
+                        <select class="form-select" id="culprit-select">
+                            <option value="">请选择...</option>
+                            <option value="林婉如">林婉如</option>
+                            <option value="李梦">李梦</option>
+                            <option value="兰若">兰若</option>
+                            <option value="其他人">其他人</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">2. 案发地是？</label>
+                        <select class="form-select" id="location-select">
+                            <option value="">请选择...</option>
+                            <option value="皇冠酒店">皇冠酒店</option>
+                            <option value="电视台">电视台</option>
+                            <option value="张明远家">张明远家</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">3. 石门村是什么地方？</label>
+                        <select class="form-select" id="village-select">
+                            <option value="">请选择...</option>
+                            <option value="自然消失">因自然灾害消失的村庄</option>
+                            <option value="实验基地">特殊生物研究计划实验基地</option>
+                            <option value="普通村庄">普通村庄</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">4. 特调局的全称是？</label>
+                        <select class="form-select" id="agency-select">
+                            <option value="">请选择...</option>
+                            <option value="特殊事务调查局">特殊事务调查局</option>
+                            <option value="特别调查局">特别调查局</option>
+                            <option value="特务局">特务局</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">5. 你是？</label>
+                        <select class="form-select" id="identity-select">
+                            <option value="">请选择...</option>
+                            <option value="人类">人类</option>
+                            <option value="妖怪">妖怪</option>
+                            <option value="半妖">半妖</option>
+                        </select>
+                    </div>
+                    
+                    <div style="margin-top: 20px;">
+                        <button class="start-btn" id="final-submit">提交最终结论</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            特殊事务调查局内部系统 | 安全等级: 机密 | 最后更新: 2023-10-15
+        </div>
+    </div>
+    
+    <!-- 登录模态框 -->
+    <div class="auth-modal" id="auth-modal">
+        <div class="auth-content">
+            <h2 class="auth-title">系统登录</h2>
+            <input type="text" class="auth-input" id="username-input" placeholder="用户名">
+            <input type="password" class="auth-input" id="password-input" placeholder="密码">
+            <div class="auth-buttons-modal">
+                <button class="auth-btn" id="modal-login-btn">登录</button>
+                <button class="auth-btn logout" id="modal-cancel-btn">取消</button>
+            </div>
+            <div class="password-hint" id="login-hint" style="margin-top: 15px; display: none;">
+                提示：管理员账号信息可在案件档案中找到
+            </div>
+        </div>
+    </div>
+
+    <!-- 结局页面 -->
+    <div class="end-screen" id="happy-end">
+        <div class="end-content happy-end">
+            <h2 class="end-title">恭喜破案！</h2>
+            <p class="end-message">您已成功破解张明远死亡案，展现了出色的推理能力和调查技巧。希望您能成为特调局的正式员工，继续为维护社会安全贡献力量！</p>
+            <button class="end-btn" id="restart-btn">重新开始</button>
+        </div>
+    </div>
+    
+    <div class="end-screen" id="bad-end">
+        <div class="end-content bad-end">
+            <h2 class="end-title">调查失败</h2>
+            <p class="end-message">很遗憾，您的推理存在错误，未能正确破解案件。这么简单的推理都做不好，实习期没过，请提交辞职申请。</p>
+            <button class="end-btn" id="retry-btn">重新尝试</button>
+        </div>
+    </div>
+
+    <script>
+        // 游戏数据
+        const gameData = {
+            documents: [
+                {
+                    id: 1,
+                    title: "张明远死亡案现场报告",
+                    category: "case",
+                    content: "死者张明远，男，42岁，星光电视台台长。尸体被发现于皇冠酒店1208房间，胸口插有一把匕首。现场血迹呈喷射状溅到天花板上，但尸体正上方天花板区域无血迹，形成明显空白区域。房间门窗反锁，无强行进入痕迹。桌上有他的电脑以及手机。",
+                    keywords: ["张明远死亡案现场报告"],
+                    unlocked: true
+                },
+                {
+                    id: 2,
+                    title: "张明远个人档案",
+                    category: "personnel",
+                    content: "张明远，星光电视台台长，业界知名人物。社会形象完美，与妻子林婉如结婚十年，无子女。公开场合常表现恩爱，是媒体眼中的模范夫妻。近期电视台业绩下滑，面临董事会压力。生日：1981年10月25日。翻阅家中的重要证件，房地产证明，结婚证，升职授权书，毕业证书等。结婚证书为2013年4月12日发布的。升职授权书为2014年6月3日。",
+                    keywords: ["张明远"],
+                    unlocked: false
+                },
+                {
+                    id: 3,
+                    title: "林婉如个人档案",
+                    category: "personnel",
+                    content: "林婉如，32岁，前著名新闻主播。与张明远结婚后退出荧幕，成为全职太太。性格温和，社交活动较少。近半年身体状况不佳，多次就医记录。家族背景：母亲来自偏远山区'清溪村'。不是很擅长使用电子产品，习惯用日记记录生活。",
+                    keywords: ["林婉如"],
+                    unlocked: false
+                },
+                {
+                    id: 4,
+                    title: "法医初步报告",
+                    category: "forensic",
+                    content: "尸体表面检查：胸口匕首伤一处，但并非致命伤。死者实际死因为中毒，毒素类型为特殊蛇毒。死亡时间约为10月14日晚10点至12点之间。需进一步化验确定毒素具体成分。",
+                    keywords: ["法医"],
+                    unlocked: false
+                },
+                {
+                    id: 5,
+                    title: "酒店监控记录",
+                    category: "evidence",
+                    content: "皇冠酒店监控显示，10月14日晚9:47，一名身着白色外套的女性进入1208房间，9:52离开。该女性戴帽子和口罩，无法辨认面容。身形与林婉如相似但略有差异。",
+                    keywords: ["监控"],
+                    unlocked: false
+                },
+                {
+                    id: 6,
+                    title: "李梦个人档案",
+                    category: "personnel",
+                    content: "李梦，25岁，电视台新人主播。外貌与林婉如年轻时极为相似。近期与张明远关系密切，有多次私下会面记录。背景调查：普通家庭出身，无特殊记录。",
+                    keywords: ["李梦"],
+                    unlocked: false
+                },
+                {
+                    id: 7,
+                    title: "兰若员工档案",
+                    category: "personnel",
+                    content: "兰若，电视台主播，24岁。为人清冷，长相与林婉如有些相似但比她冷淡。有记日记的习惯。",
+                    keywords: ["兰若"],
+                    unlocked: false
+                },
+                {
+                    id: 8,
+                    title: "血迹分析报告",
+                    category: "evidence",
+                    content: "现场血迹分布分析：喷射状血迹显示死者站立时被刺，但正上方无血迹区域呈螺旋状，疑似有柱状物体遮挡。图案分析与蛇类盘绕痕迹高度吻合。",
+                    keywords: ["血迹"],
+                    unlocked: false
+                },
+                {
+                    id: 9,
+                    title: "毒素详细分析",
+                    category: "forensic",
+                    content: "毒素成分分析：含有多种蛇毒蛋白，但结构异常复杂，非已知任何蛇类毒素。含有未知生物标记，与传说中的'妖怪'毒素特征相似。建议启动特殊程序调查。",
+                    keywords: ["毒素"],
+                    unlocked: false,
+                    new: false
+                },
+                {
+                    id: 10,
+                    title: "清溪村背景报告",
+                    category: "background",
+                    content: "清溪村位于偏远山区，人口稀少。该地区有关于'山神'和'灵蛇'的民间传说。近年来多名村民报告目击到'异常生物'。林婉如母亲为该村原住民，20年前移居城市。",
+                    keywords: ["清溪村"],
+                    unlocked: false
+                },
+                {
+                    id: 11,
+                    title: "石门村档案",
+                    category: "background",
+                    content: "<div class='classified'>警告！此档案属于高度机密！你无权继续查看！</div>该村在三十年前就已无人居住。",
+                    keywords: ["石门村"],
+                    unlocked: false
+                },
+                {
+                    id: 12,
+                    title: "石门村机密档案",
+                    category: "classified",
+                    content: "<div class='classified'>警告！此档案属于高度机密！</div>石门村并非因自然灾害消失，而是被选为'特殊生物研究计划'的实验地点。所有村民被迁移，该地区现为禁区。",
+                    keywords: ["石门村"],
+                    unlocked: false,
+                    adminOnly: true
+                },
+                {
+                    id: 13,
+                    title: "研究所机密文件",
+                    category: "classified",
+                    content: "<div class='classified'>警告！此档案属于最高机密！</div>'特殊生物研究计划'由秘密研究所执行，旨在研究非人类智慧生物。该机构曾捕获多种'妖怪'个体进行研究。十年前有一条蛇类实验体逃脱。",
+                    keywords: ["特殊生物研究计划"],
+                    unlocked: false,
+                    adminOnly: true
+                },
+                {
+                    id: 14,
+                    title: "证词记录",
+                    category: "evidence",
+                    content: `
+                        <p><strong>证词1（电视台保安）：</strong>张台长和林女士平时看起来很恩爱，经常一起出入电视台。</p>
+                        <p><strong>证词2（电视台清洁工）：</strong>林女士很有爱心，经常喂养电视台附近的流浪猫。</p>
+                        <p><strong>证词3（电视台员工）：</strong>听说林女士身体不好，好像是不能生育，台长对此很不满。</p>
+                        <p><strong>证词4（酒店服务员）：</strong>前几天在走廊里捡到一片奇怪的鳞片，闪闪发光的。</p>
+                    `,
+                    keywords: ["证词"],
+                    unlocked: false
+                },
+                {
+                    id: 15,
+                    title: "张明远手机",
+                    category: "digital",
+                    content: `
+                        <div class="password-prompt">
+                            <h3>手机密码</h3>
+                            <p>请输入4位数字密码：</p>
+                            <input type="password" class="password-input" id="phone-password" maxlength="4">
+                            <button class="start-btn" id="unlock-phone">解锁</button>
+                            <div class="password-hint">提示：四位数密码</div>
+                        </div>
+                        <div id="phone-content" style="display: none;">
+                            <div class="device-simulator">
+                                <div class="device-header">
+                                    <div>张明远的手机</div>
+                                    <div>10月14日 21:30</div>
+                                </div>
+                                <div class="device-content">
+                                    <div class="sms-contact-list">
+                                        <div class="sms-contact-item" data-contact="wife">
+                                            <div class="sms-contact-name">老婆 (林婉如)</div>
+                                            <div class="sms-conversation" id="wife-conversation">
+                                                <div class="message message-sent">
+                                                    亲爱的，我今晚要加班，不用等我吃饭了
+                                                </div>
+                                                <div class="message message-received">
+                                                    注意身体，别太累了
+                                                </div>
+                                                <div class="message message-sent">
+                                                    可能要晚点回去，你先睡吧
+                                                </div>
+                                                <div class="message message-received">
+                                                    好的，注意安全
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="sms-contact-item" data-contact="baby">
+                                            <div class="sms-contact-name">宝贝 (李梦)</div>
+                                            <div class="sms-conversation" id="baby-conversation">
+                                                <div class="message message-sent">
+                                                    梦梦，酒店开好了，地址是皇冠酒店1208
+                                                </div>
+                                                <div class="message message-received">
+                                                    好的，我马上过来，想你❤️
+                                                </div>
+                                                <div class="message message-sent">
+                                                    给你买了个小礼物，希望你喜欢
+                                                </div>
+                                                <div class="message message-received">
+                                                    谢谢亲爱的，你最好了
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="sms-contact-item" data-contact="colleague">
+                                            <div class="sms-contact-name">王总监 (同事)</div>
+                                            <div class="sms-conversation" id="colleague-conversation">
+                                                <div class="message message-sent">
+                                                    王总监，明天的会议材料我已经准备好了
+                                                </div>
+                                                <div class="message message-received">
+                                                    好的，辛苦了
+                                                </div>
+                                                <div class="message message-sent">
+                                                    关于那个特殊项目，董事会有什么反馈吗？
+                                                </div>
+                                                <div class="message message-received">
+                                                    他们要求更多细节，下周再讨论
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="sms-contact-item" data-contact="detective">
+                                            <div class="sms-contact-name">私家侦探</div>
+                                            <div class="sms-conversation" id="detective-conversation">
+                                                <div class="message message-sent">
+                                                    调查得怎么样了？
+                                                </div>
+                                                <div class="message message-received">
+                                                    已经有了一些进展，清溪村确实有异常，详情我发您邮箱
+                                                </div>
+                                                <div class="message message-sent">
+                                                    尽快，我需要知道所有细节
+                                                </div>
+                                                <div class="message message-received">
+                                                    明白，我会加快进度
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="sms-contact-item" data-contact="ledger">
+                                            <div class="sms-contact-name">个人账簿</div>
+                                            <div class="sms-conversation" id="ledger-conversation">
+                                                <div class="ledger-section">
+                                                    <h4>收入</h4>
+                                                    <ul class="ledger-list">
+                                                        <li class="ledger-item income">
+                                                            <span>工资收入</span>
+                                                            <span>50,000元</span>
+                                                        </li>
+                                                        <li class="ledger-item income">
+                                                            <span>炒股收益</span>
+                                                            <span>20,000元</span>
+                                                        </li>
+                                                        <li class="ledger-item income">
+                                                            <span>项目奖金</span>
+                                                            <span>15,000元</span>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                                <div class="ledger-section">
+                                                    <h4>支出</h4>
+                                                    <ul class="ledger-list">
+                                                        <li class="ledger-item expense">
+                                                            <span>给婉如转账</span>
+                                                            <span>5,000元</span>
+                                                        </li>
+                                                        <li class="ledger-item expense">
+                                                            <span>生活费</span>
+                                                            <span>3,000元</span>
+                                                        </li>
+                                                        <li class="ledger-item expense">
+                                                            <span>婴儿车</span>
+                                                            <span>3,200元</span>
+                                                        </li>
+                                                        <li class="ledger-item expense">
+                                                            <span>皇冠酒店</span>
+                                                            <span>880元</span>
+                                                        </li>
+                                                        <li class="ledger-item expense">
+                                                            <span>奢侈品礼物</span>
+                                                            <span>8,000元</span>
+                                                        </li>
+                                                        <li class="ledger-item expense">
+                                                            <span>侦探费用</span>
+                                                            <span>10,000元</span>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `,
+                    keywords: ["手机"],
+                    unlocked: false
+                },
+                {
+                    id: 16,
+                    title: "张明远邮箱",
+                    category: "digital",
+                    content: `
+                        <div class="password-prompt">
+                            <h3>邮箱密码</h3>
+                            <p>请输入密码：</p>
+                            <input type="password" class="password-input" id="email-password">
+                            <button class="start-btn" id="unlock-email">解锁</button>
+                            <div class="password-hint">提示：我爱你（八个字母+数字）</div>
+                        </div>
+                        <div id="email-content" style="display: none;">
+                            <div class="device-simulator">
+                                <div class="device-header">
+                                    <div>张明远的邮箱</div>
+                                    <div>未读邮件: 3</div>
+                                </div>
+                                <div class="device-content">
+                                    <ul class="email-list">
+                                        <li class="email-item" data-email="1">
+                                            <div class="email-subject">关于清溪村的调查报告</div>
+                                            <div class="email-sender">发件人: 私家侦探</div>
+                                        </li>
+                                        <li class="email-item" data-email="2">
+                                            <div class="email-subject">电视台季度报告</div>
+                                            <div class="email-sender">发件人: 财务部</div>
+                                        </li>
+                                        <li class="email-item" data-email="3">
+                                            <div class="email-subject">周末家庭聚餐</div>
+                                            <div class="email-sender">发件人: 林婉如</div>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <div id="email-details" style="margin-top: 20px;"></div>
+                        </div>
+                    `,
+                    keywords: ["邮箱"],
+                    unlocked: false
+                },
+                {
+                    id: 17,
+                    title: "王阳明的档案",
+                    category: "internal",
+                    content: "2023年10月10日：向新进调查员介绍了部门基本情况。特殊事务调查局处理非日常案件，需要高度保密。员工的用户名首字母都得大写。哎，小林的用户怎么给他设置成001了？不是101吗？谁给他设置的。哦，是我啊……我这管理员密码权限还能改吗。<br><br>2023年10月12日：女儿生日快到了，准备给她一个惊喜。也就一个月了，时间过得真快。这么快就10岁了。",
+                    keywords: ["王科长"],
+                    unlocked: false
+                },
+                {
+                    id: 18,
+                    title: "特调局员工档案",
+                    category: "classified",
+                    content: `
+                        <div class="contact-list">
+                            <div class="contact-item" data-contact="lin">
+                                <div class="contact-name">小林</div>
+                                <div class="contact-info" id="lin-info">
+                                    <p><strong>小林</strong></p>
+                                    <p>职位：实习调查员</p>
+                                    <p>入职时间：2023年10月</p>
+                                    <p>物种：人类</p>
+                                    <p>备注：新进员工，表现良好</p>
+                                </div>
+                            </div>
+                            <div class="contact-item" data-contact="wang">
+                                <div class="contact-name">王科长</div>
+                                <div class="contact-info" id="wang-info">
+                                    <p><strong>王阳明</strong></p>
+                                    <p>职位：科长</p>
+                                    <p>入职时间：2015年3月</p>
+                                    <p>物种：妖（狐妖血统）</p>
+                                    <p>备注：经验丰富，很爱家人。但偶尔喜欢摸鱼。</p>
+                                </div>
+                            </div>
+                            <div class="contact-item" data-contact="zhao">
+                                <div class="contact-name">赵原</div>
+                                <div class="contact-info" id="zhao-info">
+                                    <p><strong>赵专员</strong></p>
+                                    <p>职位：高级调查员</p>
+                                    <p>入职时间：2018年7月</p>
+                                    <p>物种：妖（猫妖血统）</p>
+                                    <p>出生地：石门村</p>
+                                    <p>备注：擅长追踪和格斗</p>
+                                </div>
+                            </div>
+                            <div class="contact-item" data-contact="qian">
+                                <div class="contact-name">钱朗</div>
+                                <div class="contact-info" id="qian-info">
+                                    <p><strong>钱法医</strong></p>
+                                    <p>职位：法医专家</p>
+                                    <p>入职时间：2016年11月</p>
+                                    <p>物种：半妖（狼妖血统）</p>
+                                    <p>出生地：石门村</p>
+                                    <p>备注：对毒素有深入研究</p>
+                                </div>
+                            </div>
+                        </div>
+                    `,
+                    keywords: ["特调局"],
+                    unlocked: false,
+                    adminOnly: true
+                },
+                {
+                    id: 19,
+                    title: "林婉如的日记",
+                    category: "personal",
+                    content: `
+                        <div class="diary-container">
+                            <h3 class="diary-title">林婉如的日记</h3>
+                            <div class="diary-list">
+                                <div class="diary-item" data-diary="1">
+                                    <div class="diary-header">
+                                        <div class="diary-date">2012年3月15日</div>
+                                        <div class="diary-weather">晴</div>
+                                    </div>
+                                    <div class="diary-preview">今天在电视台认识了张明远，他看起来很有才华...</div>
+                                    <div class="diary-content">
+                                        <p>今天在电视台认识了张明远，他看起来很有才华，对我很温柔。我们一起讨论了节目的制作，他的见解很独特。晚上他送我回家，路上我们聊了很多关于生活和梦想的话题.</p>
+                                        <p>他说他喜欢有爱心的人，我告诉他我经常救助小动物，他听了很开心。我觉得他是一个值得信赖的人。</p>
+                                    </div>
+                                </div>
+                                <div class="diary-item" data-diary="2">
+                                    <div class="diary-header">
+                                        <div class="diary-date">2013年4月12日</div>
+                                        <div class="diary-weather">多云</div>
+                                    </div>
+                                    <div class="diary-preview">今天是我和明远结婚的日子，我感到无比幸福...</div>
+                                    <div class="diary-content">
+                                        <p>今天是我和明远结婚的日子，我感到无比幸福。婚礼上，他对我许下了一生的承诺，我相信我们会一直幸福下去。</p>
+                                        <p>今天我救助了一只受伤的小鸟，明远说我的善良是他最爱我的地方。我希望我们能一直这样相互扶持，共同面对生活的挑战。</p>
+                                    </div>
+                                </div>
+                                <div class="diary-item" data-diary="3">
+                                    <div class="diary-header">
+                                        <div class="diary-date">2023年9月10日</div>
+                                        <div class="diary-weather">阴</div>
+                                    </div>
+                                    <div class="diary-preview">明远让我回电视台当主播讲解员，我遇到了一些可爱的小朋友...</div>
+                                    <div class="diary-content">
+                                        <p>明远让我回电视台当主播讲解员，虽然我已经很久没有在镜头前工作了，但为了他我还是答应了。今天我遇到了一些可爱的小朋友，他们都很热情。</p>
+                                        <p>其中我最喜欢兰若，她虽然看起来有些冷淡，但眼神很纯净。我教她如何更好地表达情感，她学得很认真。希望我能帮助她在电视台找到自己的位置。</p>
+                                        <p>今天在电视台附近发现了一只流浪猫，我给它喂了食物。看到它满足的样子，我的心情也好了很多。</p>
+                                    </div>
+                                </div>
+                                <div class="diary-item" data-diary="4">
+                                    <div class="diary-header">
+                                        <div class="diary-date">2023年10月5日</div>
+                                        <div class="diary-weather">雨</div>
+                                    </div>
+                                    <div class="diary-preview">最近感觉明远有些疏远我，不知道是不是我多心了...</div>
+                                    <div class="diary-content">
+                                        <p>最近感觉明远有些疏远我，不知道是不是我多心了。他最近工作很忙，经常很晚才回家，我们之间的交流越来越少了。</p>
+                                        <p>今天我救助了一只受伤的狗狗，带它去看了兽医。看着它慢慢恢复活力，我的心情也稍微好了一些。动物总是能给人带来安慰。</p>
+                                        <p>兰若今天来看我，她似乎察觉到了我的不开心，默默地陪了我很久。她虽然话不多，但很贴心。</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `,
+                    keywords: ["日记"],
+                    unlocked: false
+                },
+                {
+                    id: 20,
+                    title: "兰若的研究手册",
+                    category: "classified",
+                    content: `
+                        <div class="research-log-container">
+                            <h3 class="research-log-title">兰若的研究记录</h3>
+                            <div class="research-log-list">
+                                <div class="research-log-item" data-research="1">
+                                    <div class="research-log-header">
+                                        <div class="research-log-date">2010年3月15日</div>
+                                        <div class="research-log-type">研究日志</div>
+                                    </div>
+                                    <div class="research-log-preview">变形实验记录：体温变化与形态转换的关系...</div>
+                                    <div class="research-log-content">
+                                        <p><strong>研究日志1：变形实验记录</strong></p>
+                                        <p>日期：2010年3月15日</p>
+                                        <p>实验对象：兰若（蛇类实验体）</p>
+                                        <p>记录：</p>
+                                        <p>1. 体温变化与形态转换的关系：在变形过程中，体温会从正常的36.5°C降至28°C，然后在完全变形后稳定在32°C左右。</p>
+                                        <p>2. 仪器动作记录：变形过程中，肌肉收缩频率增加，皮肤表面出现鳞片状纹理，眼睛颜色由棕色变为琥珀色。</p>
+                                        <p>3. 变形持续时间：完全变形需要约3-5分钟，稳定形态可维持12-24小时。</p>
+                                        <p>备注：实验体表现出较强的适应能力，但情绪状态不稳定。</p>
+                                    </div>
+                                </div>
+                                <div class="research-log-item" data-research="2">
+                                    <div class="research-log-header">
+                                        <div class="research-log-date">2020年6月20日</div>
+                                        <div class="research-log-type">研究日志</div>
+                                    </div>
+                                    <div class="research-log-preview">母亲死亡记录：实验体情绪极度不稳定...</div>
+                                    <div class="research-log-content">
+                                        <p><strong>研究日志2：母亲死亡记录</strong></p>
+                                        <p>日期：2010年6月20日</p>
+                                        <p>实验对象：兰若（蛇类实验体）</p>
+                                        <p>记录：</p>
+                                        <p>今日实验体的母亲在实验中死亡。实验体表现出极度的情绪波动，体温异常升高至39°C，变形能力暂时丧失。</p>
+                                        <p>观察到的行为变化：</p>
+                                        <p>1. 拒绝进食，对研究人员表现出攻击性。</p>
+                                        <p>2. 夜间频繁发出类似哭泣的声音。</p>
+                                        <p>3. 试图破坏笼舍，表现出强烈的逃脱欲望。</p>
+                                        <p>备注：需要加强监控，防止实验体自残或逃脱。考虑使用镇静剂稳定情绪.</p>
+                                    </div>
+                                </div>
+                                <div class="research-log-item" data-research="3">
+                                    <div class="research-log-header">
+                                        <div class="research-log-date">2010年8月5日</div>
+                                        <div class="research-log-type">研究日志</div>
+                                    </div>
+                                    <div class="research-log-preview">实验体逃脱记录：利用电力故障成功逃离...</div>
+                                    <div class="research-log-content">
+                                        <p><strong>研究日志3：实验体逃脱记录</strong></p>
+                                        <p>日期：2010年8月5日</p>
+                                        <p>实验对象：兰若（蛇类实验体）</p>
+                                        <p>记录：</p>
+                                        <p>今日凌晨2:15，研究所发生电力故障，监控系统和电子锁暂时失效。实验体利用此机会成功逃脱。</p>
+                                        <p>逃脱过程：</p>
+                                        <p>1. 实验体变形为蛇形，通过通风管道离开笼舍。</p>
+                                        <p>2. 避开巡逻人员，从排水系统离开研究所。</p>
+                                        <p>3. 最后被发现的地点是研究所外围的森林区域。</p>
+                                        <p>备注：已启动紧急追捕程序，但考虑到实验体的变形能力和对地形的熟悉，追捕难度较大。需要向上级报告此事件。</p>
+                                    </div>
+                                </div>
+                                <div class="research-log-item" data-diary="1">
+                                    <div class="research-log-header">
+                                        <div class="research-log-date">2010年8月10日</div>
+                                        <div class="research-log-type">日记</div>
+                                    </div>
+                                    <div class="research-log-preview">遇到了一个好像妈妈味道的...人？</div>
+                                    <div class="research-log-content">
+                                        <p><strong>日记1</strong></p>
+                                        <p>日期：2010年8月10日</p>
+                                        <p>今天是我逃离研究所的第五天。我受伤了，躲在树林里。一个人类女性发现了我，她叫林婉如。</p>
+                                        <p>我当时是蛇的样子，很害怕她会伤害我。但她没有害怕，反而小心翼翼地检查我的伤口，给我包扎。她的手很温暖，眼神很温柔。</p>
+                                        <p>她跟我说了很多话，虽然我听不太懂，但她的声音让我感觉很安心。她有种妈妈的味道，但我知道她不是妈妈。我记住了她的气味和样貌。</p>
+                                        <p>林婉如跟小蛇笑着说自己要结婚了，要和喜欢的人结婚，要一辈子幸福。她的笑容很美，我希望她真的能幸福。</p>
+                                    </div>
+                                </div>
+                                <div class="research-log-item" data-diary="2">
+                                    <div class="research-log-header">
+                                        <div class="research-log-date">2010年9月1日</div>
+                                        <div class="research-log-type">日记</div>
+                                    </div>
+                                    <div class="research-log-preview">记起林婉如跟我说要写日记的事情...</div>
+                                    <div class="research-log-content">
+                                        <p><strong>日记2</strong></p>
+                                        <p>日期：2020年9月1日</p>
+                                        <p>我记起林婉如跟我说要写日记的事情。她说日记可以记录生活中的美好，让人在困难的时候也能找到希望。</p>
+                                        <p>我一开始很抗拒，觉得日记跟研究日志没什么两样，都是记录。但想起林婉如说日记是要记住自己遇到的幸福的事情，我就开始写了。</p>
+                                        <p>这篇日记是在我被林婉如放生后，自己找了个孤儿院住下，恢复人形后写的。孤儿院的人对我很好，虽然我不太说话，但他们还是接纳了我。</p>
+                                        <p>今天我吃到了一种叫"糖果"的东西，很甜。这应该就是林婉如说的幸福的事情吧。</p>
+                                    </div>
+                                </div>
+                                <div class="research-log-item" data-diary="3">
+                                    <div class="research-log-header">
+                                        <div class="research-log-date">2012年5月10日</div>
+                                        <div class="research-log-type">日记</div>
+                                    </div>
+                                    <div class="research-log-preview">在电视台上看见了林婉如，立志要当主播...</div>
+                                    <div class="research-log-content">
+                                        <p><strong>日记3</strong></p>
+                                        <p>日期：2022年5月10日</p>
+                                        <p>今天在电视台上看见了林婉如！她现在是电视台的主播，看起来比以前更加成熟美丽了.</p>
+                                        <p>她在播报新闻，声音还是那么温柔，但多了一份专业和自信。看着她，我突然也想成为像她一样的人。</p>
+                                        <p>我决定要当主播，要进入电视台工作。这样我就能再次见到她，也许还能报答她的救命之恩。</p>
+                                        <p>我知道这很难，但我一定会努力的。为了能再次见到那个给我温暖的人。</p>
+                                    </div>
+                                </div>
+                                <div class="research-log-item" data-diary="4">
+                                    <div class="research-log-header">
+                                        <div class="research-log-date">2023年9月20日</div>
+                                        <div class="research-log-type">日记</div>
+                                    </div>
+                                    <div class="research-log-preview">林婉如看起来不幸福了...</div>
+                                    <div class="research-log-content">
+                                        <p><strong>日记4</strong></p>
+                                        <p>日期：2023年9月20日</p>
+                                        <p>我终于进入了电视台工作，成为了主播。林婉如也回到了电视台，我们成了同事。</p>
+                                        <p>但她看起来不幸福了。她的笑容没有以前那么明亮，眼神里藏着忧愁。我听说她的丈夫张明远对她不好，还在外面有了别的女人。</p>
+                                        <p>今天我看到她一个人在休息室偷偷流泪，我的心很痛。那个曾经那么温柔对待我的人，现在却这么伤心。</p>
+                                        <p>我想保护她，就像她当年保护我一样。如果有人伤害她，我一定不会放过那个人。</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `,
+                    keywords: ["兰若", "石门村", "研究所"],
+                    unlocked: false,
+                    adminOnly: true
+                },
+                // 新增的半妖机密档案
+                {
+                    id: 21,
+                    title: "半妖研究报告（最高机密）",
+                    category: "classified",
+                    content: "<div class='classified'>警告！此档案属于最高机密！仅限王科长级别访问！</div><p>半妖无生育能力，近二十年研究所已经放弃研究该品种。</p><p>研究表明，半妖虽然拥有超越人类的能力，但由于基因不稳定性，无法繁衍后代。所有半妖实验体均表现出不育特征。</p><p>基于此发现，研究所于2003年正式终止半妖研究项目，转向其他研究方向。</p>",
+                    keywords: ["半妖"],
+                    unlocked: false,
+                    adminOnly: true
+                }
+            ],
+            // 添加缺失的clues数组
+            clues: [
+                {
+                    id: 1,
+                    title: "现场血迹异常",
+                    unlocked: false
+                },
+                {
+                    id: 2,
+                    title: "张明远的双重生活",
+                    unlocked: false
+                },
+                {
+                    id: 3,
+                    title: "林婉如的背景",
+                    unlocked: false
+                },
+                {
+                    id: 4,
+                    title: "李梦的关系",
+                    unlocked: false
+                },
+                {
+                    id: 5,
+                    title: "兰若的身份",
+                    unlocked: false
+                },
+                {
+                    id: 6,
+                    title: "石门村的秘密",
+                    unlocked: false
+                },
+                {
+                    id: 7,
+                    title: "研究所的逃脱事件",
+                    unlocked: false
+                },
+                {
+                    id: 8,
+                    title: "特调局的真相",
+                    unlocked: false
+                },
+                {
+                    id: 9,
+                    title: "张明远的双重生活",
+                    unlocked: false
+                },
+                {
+                    id: 10,
+                    title: "清溪村的异常",
+                    unlocked: false
+                },
+                {
+                    id: 11,
+                    title: "王科长的真实身份",
+                    unlocked: false
+                },
+                {
+                    id: 12,
+                    title: "王科长的真实身份",
+                    unlocked: false
+                }
+            ],
+            searchHistory: [],
+            sceneInvestigations: {
+                body: false,
+                ceiling: false,
+                desk: false,
+                window: false,
+                trash: false,
+                bathroom: false
+            },
+            sceneFindings: {
+                body: "尸体胸口插着一把匕首，血迹呈喷射状。刀柄上没有发现指纹。在尸体旁边发现一部手机。",
+                ceiling: "天花板上的血迹分布异常，尸体正上方有一个明显的螺旋状无血迹区域。",
+                desk: "书桌上发现工作日志和电视台周年庆方案。工作日志显示张明远近期工作压力大，多次提到'特殊项目'。周年庆方案中有李梦的表演安排。",
+                window: "窗户从内部锁着，没有强行进入的痕迹。窗台上有少量灰尘，没有脚印。",
+                trash: "垃圾桶里有一个空的安眠药瓶，不是张明远平时服用的品牌。",
+                bathroom: "卫生间整洁，没有使用痕迹。在洗手池排水口发现几根长发，已收集作为证据。"
+            },
+            digitalEvidence: {
+                phoneUnlocked: false,
+                emailUnlocked: false
+            },
+            passwords: {
+                phone: "0412", // 结婚纪念日的月份和日期
+                email: "mengmeng520" // 我爱你（八个字母+数字）
+            },
+            accounts: [
+                {
+                    username: "Lin001",
+                    password: "xiaolinnb", // 修改后的密码
+                    role: "investigator"
+                },
+                {
+                    username: "Wang000", // 修改后的用户名
+                    password: "20131112",
+                    role: "admin"
+                }
+            ],
+            currentUser: null,
+            // 新增：记录是否已经显示过绿色便签
+            greenStickyNotesShown: false,
+            // 新增：记录是否达成好结局
+            goodEndingAchieved: false,
+            // 新增：记录是否已经显示过林婉如的自白
+            confessionShown: false
+        };
+
+        // DOM元素
+        let searchInput, searchBtn, searchInputPage, searchBtnPage, searchResults, documentsContainer;
+        let sceneDetails, hotelAreas, tabs, pages, startBtn, submitDeductionBtn, finalSubmitBtn;
+        let progressBar, progressText, userInfo, loginBtn, logoutBtn, authModal;
+        let usernameInput, passwordInput, modalLoginBtn, modalCancelBtn, loginHint;
+        let deductionForm, stickyNote, stickyContent, happyEnd, badEnd, restartBtn, retryBtn;
+        let greenStickyNote1, greenStickyNote2, greenContent1, greenContent2;
+        let confessionContainer;
+
+        // 初始化游戏
+        function initGame() {
+            // 获取DOM元素
+            searchInput = document.getElementById('search-input');
+            searchBtn = document.getElementById('search-btn');
+            searchInputPage = document.getElementById('search-input-page');
+            searchBtnPage = document.getElementById('search-btn-page');
+            searchResults = document.getElementById('search-results');
+            documentsContainer = document.getElementById('documents-container');
+            sceneDetails = document.getElementById('scene-details');
+            hotelAreas = document.querySelectorAll('.hotel-area');
+            tabs = document.querySelectorAll('.tab');
+            pages = document.querySelectorAll('.page');
+            startBtn = document.getElementById('start-investigation');
+            submitDeductionBtn = document.getElementById('submit-deduction');
+            finalSubmitBtn = document.getElementById('final-submit');
+            progressBar = document.getElementById('progress-bar');
+            progressText = document.getElementById('progress-text');
+            userInfo = document.getElementById('user-info');
+            loginBtn = document.getElementById('login-btn');
+            logoutBtn = document.getElementById('logout-btn');
+            authModal = document.getElementById('auth-modal');
+            usernameInput = document.getElementById('username-input');
+            passwordInput = document.getElementById('password-input');
+            modalLoginBtn = document.getElementById('modal-login-btn');
+            modalCancelBtn = document.getElementById('modal-cancel-btn');
+            loginHint = document.getElementById('login-hint');
+            deductionForm = document.getElementById('deduction-form');
+            stickyNote = document.getElementById('sticky-note');
+            stickyContent = document.getElementById('sticky-content');
+            happyEnd = document.getElementById('happy-end');
+            badEnd = document.getElementById('bad-end');
+            restartBtn = document.getElementById('restart-btn');
+            retryBtn = document.getElementById('retry-btn');
+            greenStickyNote1 = document.getElementById('green-sticky-note-1');
+            greenStickyNote2 = document.getElementById('green-sticky-note-2');
+            greenContent1 = document.getElementById('green-content-1');
+            greenContent2 = document.getElementById('green-content-2');
+            confessionContainer = document.getElementById('confession-container');
+
+            // 显示初始文档
+            updateDocumentsDisplay();
+            
+            // 更新搜索历史
+            updateSearchHistory();
+            
+            // 更新进度
+            updateProgress();
+            
+            // 更新用户信息
+            updateUserInfo();
+            
+            // 添加事件监听
+            addEventListeners();
+        }
+
+        // 添加事件监听
+        function addEventListeners() {
+            // 标签页切换
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    if (this.classList.contains('disabled')) {
+                        if (!gameData.currentUser) {
+                            alert('请先登录系统！');
+                            return;
+                        }
+                    }
+                    
+                    // 移除所有标签和页面的active类
+                    tabs.forEach(t => t.classList.remove('active'));
+                    pages.forEach(p => p.classList.remove('active'));
+                    
+                    // 为当前标签和对应页面添加active类
+                    this.classList.add('active');
+                    const pageId = this.getAttribute('data-page');
+                    document.getElementById(pageId).classList.add('active');
+                });
+            });
+            
+            // 开始调查按钮
+            if (startBtn) {
+                startBtn.addEventListener('click', function() {
+                    if (!gameData.currentUser) {
+                        alert('请先登录系统！');
+                        return;
+                    }
+                    
+                    tabs.forEach(t => t.classList.remove('active'));
+                    pages.forEach(p => p.classList.remove('active'));
+                    
+                    document.querySelector('.tab[data-page="case-intro"]').classList.add('active');
+                    document.getElementById('case-intro').classList.add('active');
+                });
+            }
+            
+            // 提交推理按钮
+            if (submitDeductionBtn) {
+                submitDeductionBtn.addEventListener('click', function() {
+                    const progress = calculateProgress();
+                    if (progress >= 1) {
+                        deductionForm.classList.add('active');
+                    } else {
+                        alert('推理报告已提交！案件调查进度：' + Math.round(progress * 100) + '%');
+                    }
+                });
+            }
+            
+            // 最终提交按钮
+            if (finalSubmitBtn) {
+                finalSubmitBtn.addEventListener('click', function() {
+                    const culprit = document.getElementById('culprit-select').value;
+                    const location = document.getElementById('location-select').value;
+                    const village = document.getElementById('village-select').value;
+                    const agency = document.getElementById('agency-select').value;
+                    const identity = document.getElementById('identity-select').value;
+                    
+                    if (!culprit || !location || !village || !agency || !identity) {
+                        alert('请完成所有选择！');
+                        return;
+                    }
+                    
+                    let correctAnswers = 0;
+                    if (culprit === "林婉如") correctAnswers++;
+                    if (location === "皇冠酒店") correctAnswers++;
+                    if (village === "实验基地") correctAnswers++;
+                    if (agency === "特殊事务调查局") correctAnswers++;
+                    if (identity === "人类") correctAnswers++; //                     
+                    if (correctAnswers === 5) {
+                        happyEnd.classList.add('active');
+                        gameData.goodEndingAchieved = true; // 标记好结局达成
+                    } else {
+                        badEnd.classList.add('active');
+                    }
+                });
+            }
+            
+            // 关键词搜索功能
+            document.querySelectorAll('.keyword').forEach(keyword => {
+                keyword.addEventListener('click', function() {
+                    const searchTerm = this.getAttribute('data-keyword');
+                    searchInput.value = searchTerm;
+                    searchInputPage.value = searchTerm;
+                    performSearch(searchTerm);
+                    
+                    // 切换到搜索页面
+                    tabs.forEach(t => t.classList.remove('active'));
+                    pages.forEach(p => p.classList.remove('active'));
+                    document.querySelector('.tab[data-page="search"]').classList.add('active');
+                    document.getElementById('search').classList.add('active');
+                });
+            });
+            
+            // 搜索按钮功能
+            if (searchBtn) {
+                searchBtn.addEventListener('click', function() {
+                    const searchTerm = searchInput.value;
+                    if (searchTerm.trim() !== '') {
+                        performSearch(searchTerm);
+                        // 切换到搜索页面
+                        tabs.forEach(t => t.classList.remove('active'));
+                        pages.forEach(p => p.classList.remove('active'));
+                        document.querySelector('.tab[data-page="search"]').classList.add('active');
+                        document.getElementById('search').classList.add('active');
+                    }
+                });
+            }
+            
+            // 搜索页面搜索按钮功能
+            if (searchBtnPage) {
+                searchBtnPage.addEventListener('click', function() {
+                    const searchTerm = searchInputPage.value;
+                    if (searchTerm.trim() !== '') {
+                        performSearch(searchTerm);
+                    }
+                });
+            }
+            
+            // 现场勘查区域点击
+            hotelAreas.forEach(area => {
+                area.addEventListener('click', function() {
+                    if (!gameData.currentUser) {
+                        alert('请先登录系统！');
+                        return;
+                    }
+                    
+                    const areaId = this.getAttribute('data-area');
+                    investigateArea(areaId);
+                });
+            });
+            
+            // 登录按钮
+            if (loginBtn) {
+                loginBtn.addEventListener('click', function() {
+                    authModal.classList.add('active');
+                });
+            }
+            
+            // 退出按钮
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function() {
+                    gameData.currentUser = null;
+                    updateUserInfo();
+                    updateTabsAccess();
+                    
+                    // 回到首页
+                    tabs.forEach(t => t.classList.remove('active'));
+                    pages.forEach(p => p.classList.remove('active'));
+                    document.querySelector('.tab[data-page="welcome"]').classList.add('active');
+                    document.getElementById('welcome').classList.add('active');
+                });
+            }
+            
+            // 模态框登录按钮
+            if (modalLoginBtn) {
+                modalLoginBtn.addEventListener('click', function() {
+                    const username = usernameInput.value;
+                    const password = passwordInput.value;
+                    
+                    // 特殊处理：当输入123456时显示额外提示
+                    if (username === "Lin001" && password === "123456") {
+                        alert("密码错误！");
+                        setTimeout(() => {
+                            alert("这年头谁还用初始密码啊！");
+                            // 显示绿色便签
+                            if (!gameData.greenStickyNotesShown) {
+                                greenStickyNote1.style.display = 'block';
+                                greenStickyNote2.style.display = 'block';
+                                gameData.greenStickyNotesShown = true;
+                            }
+                        }, 100);
+                        return;
+                    }
+                    
+                    const account = gameData.accounts.find(acc => 
+                        acc.username === username && acc.password === password
+                    );
+                    
+                    if (account) {
+                        gameData.currentUser = account;
+                        updateUserInfo();
+                        updateTabsAccess();
+                        authModal.classList.remove('active');
+                        alert('登录成功！');
+                        
+                        // 清空输入框
+                        usernameInput.value = '';
+                        passwordInput.value = '';
+                    } else {
+                        loginHint.style.display = 'block';
+                        setTimeout(() => {
+                            loginHint.style.display = 'none';
+                        }, 3000);
+                    }
+                });
+            }
+            
+            // 模态框取消按钮
+            if (modalCancelBtn) {
+                modalCancelBtn.addEventListener('click', function() {
+                    authModal.classList.remove('active');
+                });
+            }
+            
+            // 便签点击
+            if (stickyNote) {
+                stickyNote.addEventListener('click', function() {
+                    stickyContent.classList.toggle('active');
+                });
+            }
+            
+            // 绿色便签点击
+            if (greenStickyNote1) {
+                greenStickyNote1.addEventListener('click', function() {
+                    greenContent1.classList.toggle('active');
+                });
+            }
+            
+            if (greenStickyNote2) {
+                greenStickyNote2.addEventListener('click', function() {
+                    greenContent2.classList.toggle('active');
+                });
+            }
+            
+            // 重新开始按钮
+            if (restartBtn) {
+                restartBtn.addEventListener('click', function() {
+                    happyEnd.classList.remove('active');
+                    // 检查是否显示自白
+                    if (gameData.goodEndingAchieved && !gameData.confessionShown && calculateProgress() >= 1) {
+                        showLinWanruConfession();
+                        gameData.confessionShown = true;
+                    }
+                });
+            }
+            
+            // 重新尝试按钮
+            if (retryBtn) {
+                retryBtn.addEventListener('click', function() {
+                    badEnd.classList.remove('active');
+                });
+            }
+
+            // 修复：为搜索结果的文档项添加点击事件委托
+            if (searchResults) {
+                searchResults.addEventListener('click', function(e) {
+                    // 检查点击的是否是文档标题
+                    if (e.target.closest('.doc-title')) {
+                        const docItem = e.target.closest('.search-document-item');
+                        if (docItem) {
+                            const docContent = docItem.querySelector('.document-content');
+                            if (docContent) {
+                                docContent.classList.toggle('active');
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // 更新标签页访问权限
+        function updateTabsAccess() {
+            tabs.forEach(tab => {
+                if (tab.getAttribute('data-page') !== 'welcome') {
+                    if (gameData.currentUser) {
+                        tab.classList.remove('disabled');
+                    } else {
+                        tab.classList.add('disabled');
+                    }
+                }
+            });
+        }
+
+        // 更新文档显示
+        function updateDocumentsDisplay() {
+            if (!documentsContainer) return;
+            
+            documentsContainer.innerHTML = '';
+            
+            gameData.documents.forEach(doc => {
+                if (doc.unlocked) {
+                    const docElement = document.createElement('div');
+                    docElement.className = 'document-item';
+                    docElement.dataset.docId = doc.id;
+                    
+                    let badge = '';
+                    if (doc.new) {
+                        badge = '<span class="new-badge">NEW!</span>';
+                    }
+                    
+                    // 为机密档案添加红色标题
+                    const titleClass = doc.category === 'classified' ? 'classified-title' : '';
+                    
+                    docElement.innerHTML = `
+                        <div class="doc-title">
+                            <span class="${titleClass}">${doc.title}</span>
+                            <span class="clue-number">${doc.id}/${gameData.documents.length}</span>
+                        </div>
+                        <div class="doc-meta">分类: ${getCategoryName(doc.category)} | 创建日期: 2023-10-15 | 权限: ${doc.category === 'classified' ? '机密' : '内部'}</div>
+                        <div class="document-content">
+                            ${doc.content}
+                        </div>
+                    `;
+                    
+                    // 添加点击事件展开/折叠内容
+                    const docTitle = docElement.querySelector('.doc-title');
+                    const docContent = docElement.querySelector('.document-content');
+                    
+                    docTitle.addEventListener('click', function() {
+                        docContent.classList.toggle('active');
+                    });
+                    
+                    documentsContainer.appendChild(docElement);
+                    
+                    // 如果文档包含密码输入，添加相应事件
+                    if (doc.id === 15) {
+                        // 延迟绑定，确保DOM已更新
+                        setTimeout(() => {
+                            const unlockPhoneBtn = document.getElementById('unlock-phone');
+                            if (unlockPhoneBtn) {
+                                unlockPhoneBtn.addEventListener('click', function() {
+                                    const password = document.getElementById('phone-password').value;
+                                    if (password === gameData.passwords.phone) {
+                                        document.getElementById('phone-content').style.display = 'block';
+                                        gameData.digitalEvidence.phoneUnlocked = true;
+                                        unlockClue(9); // 张明远的双重生活
+                                        showNotification("手机解锁成功！");
+                                        updateProgress();
+                                        
+                                        // 添加联系人点击事件
+                                        document.querySelectorAll('.sms-contact-item').forEach(item => {
+                                            item.addEventListener('click', function() {
+                                                // 隐藏所有对话
+                                                document.querySelectorAll('.sms-conversation').forEach(conv => {
+                                                    conv.classList.remove('active');
+                                                });
+                                                // 显示当前对话
+                                                const contactId = this.getAttribute('data-contact');
+                                                const conversation = document.getElementById(`${contactId}-conversation`);
+                                                conversation.classList.add('active');
+                                            });
+                                        });
+                                    } else {
+                                        alert("密码错误！提示：四位数密码");
+                                    }
+                                });
+                            }
+                        }, 100);
+                    }
+                    
+                    if (doc.id === 16) {
+                        // 延迟绑定，确保DOM已更新
+                        setTimeout(() => {
+                            const unlockEmailBtn = document.getElementById('unlock-email');
+                            if (unlockEmailBtn) {
+                                unlockEmailBtn.addEventListener('click', function() {
+                                    const password = document.getElementById('email-password').value.toLowerCase();
+                                    if (password === gameData.passwords.email) {
+                                        document.getElementById('email-content').style.display = 'block';
+                                        gameData.digitalEvidence.emailUnlocked = true;
+                                        showNotification("邮箱解锁成功！");
+                                        updateProgress();
+                                        
+                                        // 添加邮件点击事件
+                                        document.querySelectorAll('.email-item').forEach(item => {
+                                            item.addEventListener('click', function() {
+                                                const emailId = this.getAttribute('data-email');
+                                                showEmailDetails(emailId);
+                                            });
+                                        });
+                                    } else {
+                                        alert("密码错误！提示：我爱你（八个字母+数字）");
+                                    }
+                                });
+                            }
+                        }, 100);
+                    }
+                    
+                    if (doc.id === 18) {
+                        // 延迟绑定，确保DOM已更新
+                        setTimeout(() => {
+                            // 添加员工档案点击事件
+                            document.querySelectorAll('.contact-item').forEach(item => {
+                                item.addEventListener('click', function() {
+                                    const contactId = this.getAttribute('data-contact');
+                                    const contactInfo = document.getElementById(`${contactId}-info`);
+                                    contactInfo.classList.toggle('active');
+                                });
+                            });
+                        }, 100);
+                    }
+                    
+                    // 添加日记点击事件
+                    if (doc.id === 19) {
+                        // 延迟绑定，确保DOM已更新
+                        setTimeout(() => {
+                            document.querySelectorAll('.diary-item').forEach(item => {
+                                item.addEventListener('click', function() {
+                                    const diaryId = this.getAttribute('data-diary');
+                                    const diaryContent = this.querySelector('.diary-content');
+                                    diaryContent.classList.toggle('active');
+                                });
+                            });
+                        }, 100);
+                    }
+                    
+                    // 添加研究日志点击事件
+                    if (doc.id === 20) {
+                        // 延迟绑定，确保DOM已更新
+                        setTimeout(() => {
+                            document.querySelectorAll('.research-log-item').forEach(item => {
+                                item.addEventListener('click', function() {
+                                    const researchId = this.getAttribute('data-research') || this.getAttribute('data-diary');
+                                    const researchContent = this.querySelector('.research-log-content');
+                                    researchContent.classList.toggle('active');
+                                });
+                            });
+                        }, 100);
+                    }
+                }
+            });
+            
+            // 检查是否应该解锁法医详细报告
+            const progress = calculateProgress();
+            if (progress >= 0.7) {
+                const toxicologyReport = gameData.documents.find(doc => doc.id === 9);
+                if (toxicologyReport && !toxicologyReport.unlocked) {
+                    toxicologyReport.unlocked = true;
+                    toxicologyReport.new = true;
+                    updateDocumentsDisplay();
+                    showNotification("新档案已解锁: 毒素详细分析");
+                }
+            }
+            
+            // 检查是否应该解锁兰若的研究手册（当石门村和研究所都解锁后）
+            const shimencunDoc = gameData.documents.find(doc => doc.id === 12);
+            const researchDoc = gameData.documents.find(doc => doc.id === 13);
+            const lanruoManual = gameData.documents.find(doc => doc.id === 20);
+            
+            if (shimencunDoc && researchDoc && lanruoManual && 
+                shimencunDoc.unlocked && researchDoc.unlocked && !lanruoManual.unlocked) {
+                lanruoManual.unlocked = true;
+                lanruoManual.new = true;
+                updateDocumentsDisplay();
+                showNotification("新档案已解锁: 兰若的研究手册");
+            }
+        }
+
+        // 获取分类名称
+        function getCategoryName(category) {
+            const categoryNames = {
+                'case': '案件信息',
+                'personnel': '人员信息',
+                'evidence': '物证信息',
+                'forensic': '法医报告',
+                'background': '背景资料',
+                'classified': '机密档案',
+                'digital': '电子证据',
+                'internal': '内部文件',
+                'personal': '个人档案'
+            };
+            return categoryNames[category] || '未知分类';
+        }
+
+        // 执行搜索
+        function performSearch(term) {
+            if (!gameData.currentUser) {
+                alert('请先登录系统！');
+                return;
+            }
+            
+            // 添加到搜索历史
+            if (!gameData.searchHistory.includes(term)) {
+                gameData.searchHistory.push(term);
+                updateSearchHistory();
+            }
+            
+            // 查找匹配的文档 - 精确匹配
+            const matchedDocs = gameData.documents.filter(doc => {
+                // 如果是管理员，可以查看所有档案
+                if (gameData.currentUser.role === 'admin') {
+                    return doc.keywords.some(kw => kw === term);
+                } else {
+                    // 普通用户不能查看机密档案
+                    return doc.keywords.some(kw => kw === term) && !doc.adminOnly;
+                }
+            });
+            
+            // 解锁匹配的文档
+            let newUnlocks = 0;
+            matchedDocs.forEach(doc => {
+                if (!doc.unlocked) {
+                    doc.unlocked = true;
+                    newUnlocks++;
+                    
+                    // 特殊处理石门村搜索
+                    if (term === "石门村" && gameData.currentUser.role === 'admin') {
+                        alert("警告！您正在访问高度机密信息！");
+                    }
+                    
+                    // 如果解锁了王明远档案，解锁相关线索
+                    if (term === "王科长") {
+                        unlockClue(12); // 王科长的真实身份
+                    }
+                }
+            });
+            
+            // 更新显示
+            updateDocumentsDisplay();
+            updateProgress();
+            
+            // 显示搜索结果
+            displaySearchResults(term, matchedDocs);
+            
+            // 显示通知
+            if (newUnlocks > 0) {
+                showNotification(`解锁了 ${newUnlocks} 个新档案`);
+            }
+        }
+
+        // 显示搜索结果 - 添加密码解锁功能
+        function displaySearchResults(term, results) {
+            if (!searchResults) return;
+            
+            searchResults.innerHTML = `<p>搜索关键词: <strong>${term}</strong></p>`;
+            
+            if (results.length === 0) {
+                searchResults.innerHTML += `<p>未找到相关档案。</p>`;
+                return;
+            }
+            
+            results.forEach(doc => {
+                const resultItem = document.createElement('div');
+                resultItem.className = 'search-document-item';
+                resultItem.dataset.docId = doc.id;
+                
+                // 为机密档案添加红色标题
+                const titleClass = doc.category === 'classified' ? 'classified-title' : '';
+                
+                // 检查是否已经解锁（手机/邮箱）
+                let displayContent = doc.content;
+                if (doc.id === 15 && gameData.digitalEvidence.phoneUnlocked) {
+                    // 手机已解锁，直接显示内容
+                    displayContent = doc.content.replace(
+                        /<div class="password-prompt">[\s\S]*?<\/div>/,
+                        '<div id="phone-content">' + 
+                        doc.content.match(/<div id="phone-content"[\s\S]*?<\/div><\/div>/)[0].replace('style="display: none;"', '')
+                    );
+                } else if (doc.id === 16 && gameData.digitalEvidence.emailUnlocked) {
+                    // 邮箱已解锁，直接显示内容
+                    displayContent = doc.content.replace(
+                        /<div class="password-prompt">[\s\S]*?<\/div>/,
+                        '<div id="email-content">' + 
+                        doc.content.match(/<div id="email-content"[\s\S]*?<\/div><\/div>/)[0].replace('style="display: none;"', '')
+                    );
+                }
+                
+                resultItem.innerHTML = `
+                    <div class="doc-title">
+                        <span class="${titleClass}">${doc.title}</span>
+                        <span class="clue-number">${doc.id}/${gameData.documents.length}</span>
+                    </div>
+                    <div class="doc-meta">分类: ${getCategoryName(doc.category)} | 创建日期: 2023-10-15 | 权限: ${doc.category === 'classified' ? '机密' : '内部'}</div>
+                    <div class="document-content">
+                        ${displayContent}
+                    </div>
+                `;
+                
+                searchResults.appendChild(resultItem);
+                
+                // 为搜索结果的文档添加点击事件和密码解锁功能
+                const docTitle = resultItem.querySelector('.doc-title');
+                const docContent = resultItem.querySelector('.document-content');
+                
+                docTitle.addEventListener('click', function() {
+                    docContent.classList.toggle('active');
+                    
+                    // 延迟绑定密码解锁事件，确保DOM已更新
+                    setTimeout(() => {
+                        setupPasswordUnlock(doc.id, docContent);
+                    }, 100);
+                });
+            });
+            
+            searchResults.innerHTML += `<p style="margin-top: 15px;">找到 ${results.length} 条相关记录</p>`;
+        }
+
+        // 设置密码解锁功能（用于搜索页面）
+        function setupPasswordUnlock(docId, container) {
+            if (docId === 15) {
+                const unlockPhoneBtn = container.querySelector('#unlock-phone');
+                if (unlockPhoneBtn && !gameData.digitalEvidence.phoneUnlocked) {
+                    unlockPhoneBtn.addEventListener('click', function() {
+                        const password = container.querySelector('#phone-password').value;
+                        if (password === gameData.passwords.phone) {
+                            const phoneContent = container.querySelector('#phone-content');
+                            if (phoneContent) {
+                                phoneContent.style.display = 'block';
+                            }
+                            gameData.digitalEvidence.phoneUnlocked = true;
+                            unlockClue(9); // 张明远的双重生活
+                            showNotification("手机解锁成功！");
+                            updateProgress();
+                            updateDocumentsDisplay(); // 更新档案浏览页面
+                            
+                            // 添加联系人点击事件
+                            container.querySelectorAll('.sms-contact-item').forEach(item => {
+                                item.addEventListener('click', function() {
+                                    container.querySelectorAll('.sms-conversation').forEach(conv => {
+                                        conv.classList.remove('active');
+                                    });
+                                    const contactId = this.getAttribute('data-contact');
+                                    const conversation = container.querySelector(`#${contactId}-conversation`);
+                                    if (conversation) {
+                                        conversation.classList.add('active');
+                                    }
+                                });
+                            });
+                        } else {
+                            alert("密码错误！提示：四位数密码");
+                        }
+                    });
+                } else if (gameData.digitalEvidence.phoneUnlocked) {
+                    // 如果已经解锁，确保内容显示
+                    const phoneContent = container.querySelector('#phone-content');
+                    if (phoneContent) {
+                        phoneContent.style.display = 'block';
+                    }
+                }
+            }
+            
+            if (docId === 16) {
+                const unlockEmailBtn = container.querySelector('#unlock-email');
+                if (unlockEmailBtn && !gameData.digitalEvidence.emailUnlocked) {
+                    unlockEmailBtn.addEventListener('click', function() {
+                        const password = container.querySelector('#email-password').value.toLowerCase();
+                        if (password === gameData.passwords.email) {
+                            const emailContent = container.querySelector('#email-content');
+                            if (emailContent) {
+                                emailContent.style.display = 'block';
+                            }
+                            gameData.digitalEvidence.emailUnlocked = true;
+                            showNotification("邮箱解锁成功！");
+                            updateProgress();
+                            updateDocumentsDisplay(); // 更新档案浏览页面
+                            
+                            // 添加邮件点击事件
+                            container.querySelectorAll('.email-item').forEach(item => {
+                                item.addEventListener('click', function() {
+                                    const emailId = this.getAttribute('data-email');
+                                    showEmailDetailsInSearch(emailId, container);
+                                });
+                            });
+                        } else {
+                            alert("密码错误！提示：我爱你（八个字母+数字）");
+                        }
+                    });
+                } else if (gameData.digitalEvidence.emailUnlocked) {
+                    // 如果已经解锁，确保内容显示
+                    const emailContent = container.querySelector('#email-content');
+                    if (emailContent) {
+                        emailContent.style.display = 'block';
+                    }
+                }
+            }
+        }
+
+        // 在搜索页面显示邮件详情
+        function showEmailDetailsInSearch(emailId, container) {
+            let content = "";
+            let title = "";
+            
+            switch(emailId) {
+                case "1":
+                    title = "关于清溪村的调查报告";
+                    content = `
+                        <div class="case-card">
+                            <h3 class="case-title">${title}</h3>
+                            <div class="case-description">
+                                <p><strong>发件人:</strong> 私家侦探</p>
+                                <p><strong>收件人:</strong> 张明远</p>
+                                <p><strong>日期:</strong> 2023年9月20日</p>
+                                <p>张先生，</p>
+                                <p>关于您委托调查的清溪村，我们有以下发现：</p>
+                                <p>1. 该地区确实存在关于"灵蛇"的民间传说，但不仅仅是传说，有多名村民声称亲眼见过"异常生物"。</p>
+                                <p>2. 林婉如的母亲是该村原住民，20年前移居城市。据村民描述，她家族有特殊体质，体温偏低，且寿命较长.</p>
+                                <p>3. 我们注意到有一名年轻女性（约24岁）近期频繁出入该地区，特征与您提供的兰若相符。</p>
+                                <p>4. 该地区有一个废弃的研究设施，似乎与多年前的"特殊生物研究计划"有关。</p>
+                                <p>建议进一步调查，但请注意安全，该地区似乎有未知风险。</p>
+                            </div>
+                        </div>
+                    `;
+                    unlockClue(10); // 清溪村的异常
+                    break;
+                case "2":
+                    title = "电视台季度报告";
+                    content = `
+                        <div class="case-card">
+                            <h3 class="case-title">${title}</h3>
+                            <div class="case-description">
+                                <p><strong>发件人:</strong> 财务部</p>
+                                <p><strong>收件人:</strong> 张明远</p>
+                                <p><strong>日期:</strong> 2023年10月10日</p>
+                                <p>张台长，</p>
+                                <p>附件是本季度的财务报告。收视率持续下滑，广告收入减少15%。董事会对此表示担忧，建议采取有效措施。</p>
+                                <p>另外，关于您申请的"特殊项目"资金，董事会要求更详细的说明才能批准。</p>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case "3":
+                    title = "周末家庭聚餐";
+                    content = `
+                        <div class="case-card">
+                            <h3 class="case-title">${title}</h3>
+                            <div class="case-description">
+                                <p><strong>发件人:</strong> 林婉如</p>
+                                <p><strong>收件人:</strong> 张明远</p>
+                                <p><strong>日期:</strong> 2023年10月12日</p>
+                                <p>明远，</p>
+                                <p>妈妈这周末要来城里，想和我们一起吃顿饭。你周日晚上有空吗？</p>
+                                <p>另外，我最近身体不太舒服，医生建议做进一步检查。你什么时候有空陪我去医院？</p>
+                                <p>婉如</p>
+                            </div>
+                        </div>
+                    `;
+                    break;
+            }
+            
+            // 在搜索页面容器中显示邮件详情
+            let emailDetails = container.querySelector('#email-details');
+            if (!emailDetails) {
+                emailDetails = document.createElement('div');
+                emailDetails.id = 'email-details';
+                emailDetails.style.marginTop = '20px';
+                container.appendChild(emailDetails);
+            }
+            emailDetails.innerHTML = content;
+        }
+
+        // 更新搜索历史
+        function updateSearchHistory() {
+            // 这里可以添加搜索历史显示逻辑
+        }
+
+        // 调查现场区域
+        function investigateArea(areaId) {
+            // 检查是否已经调查过该区域
+            if (!gameData.sceneInvestigations[areaId]) {
+                gameData.sceneInvestigations[areaId] = true;
+                updateProgress();
+            }
+            
+            // 显示调查结果
+            const findings = gameData.sceneFindings[areaId];
+            sceneDetails.innerHTML = `
+                <div class="case-card">
+                    <h3 class="case-title">${getAreaName(areaId)}调查结果</h3>
+                    <div class="case-description">${findings}</div>
+                </div>
+                <div class="scene-findings active">
+                    ${findings}
+                </div>
+            `;
+            
+            // 检查是否所有区域都已调查
+            if (Object.values(gameData.sceneInvestigations).every(investigated => investigated)) {
+                sceneDetails.innerHTML += `<div class="case-card"><div class="case-description"><strong>现场勘查完成！</strong> 所有区域已调查完毕.</div></div>`;
+            }
+        }
+
+        // 获取区域名称
+        function getAreaName(areaId) {
+            const areaNames = {
+                'body': '尸体位置',
+                'ceiling': '天花板血迹',
+                'desk': '书桌',
+                'window': '窗户',
+                'trash': '垃圾桶',
+                'bathroom': '卫生间'
+            };
+            return areaNames[areaId] || '未知区域';
+        }
+
+        // 解锁文档
+        function unlockDocument(docId) {
+            const doc = gameData.documents.find(d => d.id === docId);
+            if (doc && !doc.unlocked) {
+                doc.unlocked = true;
+                updateDocumentsDisplay();
+                showNotification(`新档案已解锁: ${doc.title}`);
+                return true;
+            }
+            return false;
+        }
+
+        // 解锁线索
+        function unlockClue(clueId) {
+            const clue = gameData.clues.find(c => c.id === clueId);
+            if (clue && !clue.unlocked) {
+                clue.unlocked = true;
+                showNotification(`新线索已发现: ${clue.title}`);
+                return true;
+            }
+            return false;
+        }
+
+        // 显示邮件详情
+        function showEmailDetails(emailId) {
+            let content = "";
+            let title = "";
+            
+            switch(emailId) {
+                case "1":
+                    title = "关于清溪村的调查报告";
+                    content = `
+                        <div class="case-card">
+                            <h3 class="case-title">${title}</h3>
+                            <div class="case-description">
+                                <p><strong>发件人:</strong> 私家侦探</p>
+                                <p><strong>收件人:</strong> 张明远</p>
+                                <p><strong>日期:</strong> 2023年9月20日</p>
+                                <p>张先生，</p>
+                                <p>关于您委托调查的清溪村，我们有以下发现：</p>
+                                <p>1. 该地区确实存在关于"灵蛇"的民间传说，但不仅仅是传说，有多名村民声称亲眼见过"异常生物"。</p>
+                                <p>2. 林婉如的母亲是该村原住民，20年前移居城市。据村民描述，她家族有特殊体质，体温偏低，且寿命较长.</p>
+                                <p>3. 我们注意到有一名年轻女性（约24岁）近期频繁出入该地区，特征与您提供的兰若相符。</p>
+                                <p>4. 该地区有一个废弃的研究设施，似乎与多年前的"特殊生物研究计划"有关。</p>
+                                <p>建议进一步调查，但请注意安全，该地区似乎有未知风险。</p>
+                            </div>
+                        </div>
+                    `;
+                    unlockClue(10); // 清溪村的异常
+                    break;
+                case "2":
+                    title = "电视台季度报告";
+                    content = `
+                        <div class="case-card">
+                            <h3 class="case-title">${title}</h3>
+                            <div class="case-description">
+                                <p><strong>发件人:</strong> 财务部</p>
+                                <p><strong>收件人:</strong> 张明远</p>
+                                <p><strong>日期:</strong> 2023年10月10日</p>
+                                <p>张台长，</p>
+                                <p>附件是本季度的财务报告。收视率持续下滑，广告收入减少15%。董事会对此表示担忧，建议采取有效措施。</p>
+                                <p>另外，关于您申请的"特殊项目"资金，董事会要求更详细的说明才能批准。</p>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case "3":
+                    title = "周末家庭聚餐";
+                    content = `
+                        <div class="case-card">
+                            <h3 class="case-title">${title}</h3>
+                            <div class="case-description">
+                                <p><strong>发件人:</strong> 林婉如</p>
+                                <p><strong>收件人:</strong> 张明远</p>
+                                <p><strong>日期:</strong> 2023年10月12日</p>
+                                <p>明远，</p>
+                                <p>妈妈这周末要来城里，想和我们一起吃顿饭。你周日晚上有空吗？</p>
+                                <p>另外，我最近身体不太舒服，医生建议做进一步检查。你什么时候有空陪我去医院？</p>
+                                <p>婉如</p>
+                            </div>
+                        </div>
+                    `;
+                    break;
+            }
+            
+            document.getElementById('email-details').innerHTML = content;
+        }
+
+        // 显示通知
+        function showNotification(message) {
+            // 这里可以添加更美观的通知系统
+            console.log(message);
+        }
+
+        // 计算进度 - 修改权重
+        function calculateProgress() {
+            const totalDocs = gameData.documents.length;
+            const unlockedDocs = gameData.documents.filter(doc => doc.unlocked).length;
+            
+            const totalClues = gameData.clues.length;
+            const unlockedClues = gameData.clues.filter(clue => clue.unlocked).length;
+            
+            const totalScenes = Object.keys(gameData.sceneInvestigations).length;
+            const investigatedScenes = Object.values(gameData.sceneInvestigations).filter(investigated => investigated).length;
+            
+            const digitalProgress = (gameData.digitalEvidence.phoneUnlocked ? 0.5 : 0) + 
+                                  (gameData.digitalEvidence.emailUnlocked ? 0.5 : 0);
+            
+            // 更合理的权重分配 - 确保解锁所有内容时达到100%
+            return (unlockedDocs / totalDocs * 0.5) +      // 文档占50%
+                   (investigatedScenes / totalScenes * 0.3) + // 现场占30%
+                   (digitalProgress * 0.2);               // 数字证据占20%
+        }
+
+        // 更新进度显示
+        function updateProgress() {
+            const progress = calculateProgress();
+            const progressPercent = Math.round(progress * 100);
+            
+            if (progressBar) {
+                progressBar.style.width = `${progressPercent}%`;
+            }
+            if (progressText) {
+                progressText.textContent = `${progressPercent}%`;
+            }
+        }
+
+        // 更新用户信息
+        function updateUserInfo() {
+            if (!userInfo) return;
+            
+            if (gameData.currentUser) {
+                userInfo.textContent = `登录用户: ${gameData.currentUser.username} | 部门: 特殊事务科`;
+                if (loginBtn) loginBtn.style.display = 'none';
+                if (logoutBtn) logoutBtn.style.display = 'block';
+            } else {
+                userInfo.textContent = `登录用户: 未登录 | 部门: 特殊事务科`;
+                if (loginBtn) loginBtn.style.display = 'block';
+                if (logoutBtn) logoutBtn.style.display = 'none';
+            }
+        }
+
+        // 显示林婉如的自白
+        function showLinWanruConfession() {
+            const confessionElement = document.createElement('div');
+            confessionElement.className = 'case-card confession-container';
+            
+            confessionElement.innerHTML = `
+                <h2 class="case-title confession-title">林婉如的自白</h2>
+                <div class="case-description confession-content">
+                    <p>我叫林婉如。</p>
+                    <p>为什么叫这个名字？我不记得了。妈妈说，是随便起的。</p>
+                    <p>我随母姓。从小到大，我没见过父亲。</p>
+                    <p>母亲看我的眼神很奇怪——有时充满厌恶，有时又溢满慈爱。她真矛盾。我想，如果我有孩子，一定不会这样。我会好好爱它。</p>
+                    <p>可是……我没有孩子。</p>
+                    <p>我多希望能有一个孩子啊。</p>
+                    <p>我和丈夫曾经很恩爱，他待我也温柔。但我们始终没有孩子。</p>
+                    <p>婆婆因此厌恶我。</p>
+                    <p>因为不能生育。</p>
+                    <p>他顶住了所有压力，没有离开我，反而对外宣称我们是丁克族。</p>
+                    <p>我真的很感激他。</p>
+                    <p>可是……不知从什么时候起，他变了。</p>
+                    <p>我知道电视台工作忙，我也是从那里出来的。但是……需要一周七天都加班到深夜吗？还有，他身上那股陌生的香水味，说是新人主播的——需要靠得那么近才能染上吗？</p>
+                    <p>不行，林婉如，你要做个温婉贤惠的妻子。</p>
+                    <p>……可是，谁规定了我就必须温婉贤惠呢？母亲一辈子温婉贤惠，我却连父亲的面都没见过。</p>
+                    <p>每次问起父亲，母亲都咬牙切齿地说他死了。可是……真的死了吗？</p>
+                    <p>而且母亲多年来从不去医院体检，容貌也仿佛定格在时光里。我也是——这么多年，脸上不见皱纹，容颜未改。大家都夸我会保养，但……真的是这样吗？</p>
+                    <p>前阵子回了趟电视台，见到很多年轻女孩。有几个，长得像我。</p>
+                    <p>但只有兰若，是真的像我。</p>
+                    <p>不是说长相，而是一种……同类的气息。</p>
+                    <p>真奇妙。</p>
+                    <p>她信誓旦旦地说我救过她，说我身上有她妈妈的味道。</p>
+                    <p>我不生气，只是觉得奇妙。妈妈的味道，是什么样的？</p>
+                    <p>而且，我哪救过她呢？我这辈子只救过些小猫小狗，从没救过人。</p>
+                    <p>她一见到我，就凑近我闻来闻去。</p>
+                    <p>还说："你现在看起来，不是很幸福。"</p>
+                    <p>我……不幸福吗？</p>
+                    <p>我应该很幸福才对——体面的过往，温柔的老公，豪华的宅子。</p>
+                    <p>我为什么，会不幸福呢。</p>
+                    <p>老公今晚又不回来了。</p>
+                    <p>我知道他在哪儿。</p>
+                    <p>该去找他吗？</p>
+                    <p>算了。</p>
+                    <p>不如，提离婚吧。</p>
+                    <p>我的手机……多久没响过了？</p>
+                    <p>兰若发来的消息？她不是不擅长用电子产品吗……</p>
+                    <p>"你会幸福的。"</p>
+                    <p>什么意思？</p>
+                    <p>我赶到酒店时，他已经奄奄一息。</p>
+                    <p>他的情人早已不见踪影。</p>
+                    <p>他看见我，艰难地伸出手。</p>
+                    <p>是以为我会救他吗？</p>
+                    <p>我确实想救他。</p>
+                    <p>毕竟，我还是有些爱他的。</p>
+                    <p>直到我看见地上那片闪闪发光的鳞片——和十年前我救过的那条小蛇一模一样。</p>
+                    <p>我来的时候，正好瞥见窗边一道蛇影悄然溜走。</p>
+                    <p>"对不起，"我的声音轻得几乎听不见，"若是从前的你，我一定会救的。"</p>
+                    <p>忽然觉得牙根发痒。</p>
+                    <p>伸手一碰，虎牙似乎比平时长了些。</p>
+                    <p>再见了，我的过往。</p>
+                </div>
+            `;
+            
+            // 添加到推理页面
+            confessionContainer.appendChild(confessionElement);
+            
+            // 滚动到自白位置
+            confessionElement.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 初始化游戏
+        document.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
